@@ -19,7 +19,8 @@ jobs:
           python-version: '3.14'
       - run: python -m unittest discover tests
       - run: ./engine/fetch.sh
-      - run: sdkmanager "ndk;28.2.13676358" "platforms;android-36" "build-tools;36.0.0"
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "platforms;android-36" "build-tools;36.0.0"
       - run: rustup target add --toolchain stable aarch64-linux-android
       - run: python -m pip install setuptools==84.2.1
       - run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358" ./engine/native.sh
