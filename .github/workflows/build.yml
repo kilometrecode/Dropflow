@@ -1,0 +1,31 @@
+name: Build Dropflow
+on:
+  workflow_dispatch:
+  push:
+    paths: ['engine/**', 'app/**', 'gradle/**', 'settings.gradle', 'gradle.properties', 'tests/**', '.github/workflows/build.yml']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python -m unittest discover tests
+      - run: ./engine/fetch.sh
+      - run: sdkmanager "ndk;28.2.13676358" "platforms;android-36" "build-tools;36.0.0"
+      - run: rustup target add --toolchain stable aarch64-linux-android
+      - run: python -m pip install setuptools==84.2.1
+      - run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358" ./engine/native.sh
+      - run: ./gradlew --no-daemon :app:assembleDebug -PdropflowRepo="$GITHUB_REPOSITORY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dropflow-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

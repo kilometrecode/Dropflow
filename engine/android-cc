@@ -1,0 +1,7 @@
+#!/bin/bash
+args=()
+for arg in "$@"; do
+  case "$arg" in -L/usr/*|-I/usr/*) continue;; esac
+  args+=("$arg")
+done
+exec aarch64-linux-android24-clang "${args[@]}"

@@ -1,0 +1,78 @@
+buildscript {
+    repositories { google(); mavenCentral() }
+    dependencies {
+        if (!project.hasProperty('directOnly')) {
+            classpath 'com.chaquo.python:gradle:17.2.0'
+        }
+    }
+}
+plugins {
+    id 'com.android.application' version '9.0.1'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.2.10'
+}
+
+def direct = project.hasProperty('directOnly')
+android {
+    namespace 'org.cdl.mobile'
+    compileSdk 36
+    defaultConfig {
+        applicationId = direct ? 'org.cdl.mobile.direct' : 'org.cdl.mobile'
+        minSdk 29
+        targetSdk 36
+        versionCode 4
+        versionName '0.4.0'
+        def repo = providers.gradleProperty("dropflowRepo").getOrElse("")
+        if (repo && !(repo ==~ /[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/)) throw new GradleException("Expected owner and repository")
+        buildConfigField "String", "RELEASE_REPO", groovy.json.JsonOutput.toJson(repo)
+        if (!direct) {
+            def metadata = rootProject.fileTree("engine/generated").matching { include "cyberdrop_dl-*.dist-info/METADATA" }.singleFile
+            def engineVersion = metadata.readLines().find { it.startsWith("Version: ") }.substring(9)
+            buildConfigField "String", "ENGINE_VERSION", groovy.json.JsonOutput.toJson(engineVersion)
+        }
+        resValue('string', 'app_name', direct ? 'CDL Direct' : 'Dropflow')
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    buildFeatures { resValues = true; compose = !direct; buildConfig = true }
+    sourceSets.main.kotlin.srcDir(direct ? 'src/direct/java' : 'src/engine/java')
+    def overlay = direct ? 'src/direct/AndroidManifest.xml' : 'src/engine/AndroidManifest.xml'
+    sourceSets.debug.manifest.srcFile overlay
+    sourceSets.release.manifest.srcFile overlay
+}
+
+if (!direct) {
+    apply plugin: 'com.chaquo.python'
+    chaquopy {
+        defaultConfig {
+            version = '3.14'
+            extractPackages 'cyberdrop_dl', 'Crypto'
+            pip {
+                options "--find-links", rootProject.file("engine/wheels").absolutePath
+                options "-c", rootProject.file("engine/constraints.txt").absolutePath
+                install '-r', rootProject.file('engine/requirements.txt').absolutePath
+            }
+        }
+        sourceSets {
+            main { srcDir rootProject.file('engine/generated') }
+        }
+    }
+}
+
+if (!direct) {
+    tasks.register('verifyEngine') {
+        doLast {
+            def prepared = rootProject.file('engine/generated/revision.txt')
+            if (!prepared.exists() || prepared.text.trim() != rootProject.file('engine/revision').text.trim()) {
+                throw new GradleException('Prepare the pinned engine with ./engine/fetch.sh before building.')
+            }
+        }
+    }
+    tasks.named('preBuild').configure { dependsOn 'verifyEngine' }
+}
+
+if (!direct) {
+    dependencies {
+        implementation 'androidx.activity:activity-compose:1.10.1'
+        implementation 'androidx.compose.material3:material3:1.3.2'
+        implementation 'androidx.compose.material:material-icons-core:1.7.8'
+    }
+}
