@@ -19,8 +19,8 @@ android {
         applicationId = direct ? 'org.cdl.mobile.direct' : 'org.cdl.mobile'
         minSdk 29
         targetSdk 36
-        versionCode 4
-        versionName '0.4.0'
+        versionCode 5
+        versionName '0.5.0'
         def repo = providers.gradleProperty("dropflowRepo").getOrElse("")
         if (repo && !(repo ==~ /[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/)) throw new GradleException("Expected owner and repository")
         buildConfigField "String", "RELEASE_REPO", groovy.json.JsonOutput.toJson(repo)
@@ -28,9 +28,19 @@ android {
             def metadata = rootProject.fileTree("engine/generated").matching { include "cyberdrop_dl-*.dist-info/METADATA" }.singleFile
             def engineVersion = metadata.readLines().find { it.startsWith("Version: ") }.substring(9)
             buildConfigField "String", "ENGINE_VERSION", groovy.json.JsonOutput.toJson(engineVersion)
+            buildConfigField "String", "ENGINE_REVISION", groovy.json.JsonOutput.toJson(rootProject.file("engine/revision").text.trim())
         }
         resValue('string', 'app_name', direct ? 'CDL Direct' : 'Dropflow')
         ndk { abiFilters 'arm64-v8a' }
+    }
+    if (!direct) {
+        sourceSets.main.jniLibs.srcDir rootProject.file('engine/media/jni')
+        sourceSets.main.assets.srcDir rootProject.file('engine/media/assets')
+        packaging.jniLibs.useLegacyPackaging = true
+        if (project.hasProperty('mediaTest')) {
+            buildTypes.debug.applicationIdSuffix = '.mediatest'
+            defaultConfig.testInstrumentationRunner = 'org.cdl.mobile.MediaTest'
+        }
     }
     buildFeatures { resValues = true; compose = !direct; buildConfig = true }
     sourceSets.main.kotlin.srcDir(direct ? 'src/direct/java' : 'src/engine/java')
@@ -60,6 +70,11 @@ if (!direct) {
 if (!direct) {
     tasks.register('verifyEngine') {
         doLast {
+            ['ffmpeg', 'ffprobe'].each { tool ->
+                if (!rootProject.file("engine/media/jni/arm64-v8a/lib${tool}.so").isFile()) {
+                    throw new GradleException('Run ./engine/ffmpeg.sh before building.')
+                }
+            }
             def prepared = rootProject.file('engine/generated/revision.txt')
             if (!prepared.exists() || prepared.text.trim() != rootProject.file('engine/revision').text.trim()) {
                 throw new GradleException('Prepare the pinned engine with ./engine/fetch.sh before building.')

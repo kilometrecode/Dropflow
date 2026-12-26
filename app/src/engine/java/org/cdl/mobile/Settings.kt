@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun MainActivity.Settings(profile: String, sheet: (String) -> Unit, theme: String,
                           setTheme: (String) -> Unit, update: String, check: () -> Unit) {
+    var licenses by remember { mutableStateOf(false) }
+    if (licenses) Licenses { licenses = false }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Panel {
@@ -35,6 +37,8 @@ fun MainActivity.Settings(profile: String, sheet: (String) -> Unit, theme: Strin
         Panel {
             Text("Dropflow ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleMedium)
             Caption("Powered by CyberDL  ·  Cyberdrop-DL ${BuildConfig.ENGINE_VERSION}")
+            Caption("Includes FFmpeg and FFprobe 8.1.4 · LGPL 2.1 or later")
+            Action("Open-source licences", "Read licences, credits and build information") { licenses = true }
             OutlinedButton(onClick = check, enabled = update != "Checking…",
                 modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Refresh, null)
@@ -53,7 +57,7 @@ fun MainActivity.Settings(profile: String, sheet: (String) -> Unit, theme: Strin
 }
 
 @Composable
-private fun Action(title: String, detail: String, click: () -> Unit) {
+internal fun Action(title: String, detail: String, click: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = click).heightIn(min = 52.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {

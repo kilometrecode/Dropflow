@@ -26,9 +26,19 @@ If you previously installed a debug build, Android may reject a release signed w
 - **Control server load.** Choose Standard, Large album or Gentle. Under **Settings → Advanced** you can change parallel files, per-domain limits, scrape request rates, delays and attempts. Respect the host’s limits and retry instructions.
 - **Check for updates manually.** The button in Settings contacts GitHub for Dropflow and PyPI for Cyberdrop-DL. Engine upgrades ship inside a new APK. No background update checks run.
 
+## Responsible use
+
+You are responsible for what you download and share. Only download material you have a legal right to access and copy. Respect copyright, privacy and applicable law. Dropflow does not grant permission to use third-party content.
+
+## Media tools
+
+Dropflow uses code from [FFmpeg](https://ffmpeg.org/) under the [GNU LGPL 2.1 or later](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html). Cyberdrop-DL downloads supported streams, including HLS segments. The bundled FFmpeg and FFprobe tools inspect and combine local files without re-encoding. No separate installation is required.
+
+See **Settings → Open-source licences** for offline notices, or get the [FFmpeg 8.1.4 source archive](https://github.com/nab240100/Dropflow/releases/download/v0.5.0/ffmpeg-8.1.4.tar.xz) and [build script](engine/ffmpeg.sh).
+
 ## Limitations
 
-Dropflow is experimental. Some sites require authentication, a browser or FFmpeg. Those features, HLS processing, cancellation and automatic job recovery are currently unavailable. Downloads use private staging until the batch finishes. Leave space for the batch and an extra copy of its largest file.
+Dropflow is experimental. Some streams use unsupported formats or require authentication, a browser or DRM. Dropflow does not provide login settings, browser automation, transcoding, cancellation or automatic job recovery. Downloads use private staging until the batch finishes. Leave space for the batch and an extra copy of its largest file.
 
 History lists exported files that still exist. The engine separately tracks previously downloaded URLs and can skip a file even after you delete it. App-private logs may contain sensitive URLs. Remove them before sharing logs.
 

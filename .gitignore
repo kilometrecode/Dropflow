@@ -23,3 +23,6 @@ engine/wheels/
 keystore.properties
 *.log
 .venv/
+engine/media/
+app/src/androidTest/assets/*.ts
+app/src/androidTest/assets/*.aac

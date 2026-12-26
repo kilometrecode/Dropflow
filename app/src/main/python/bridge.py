@@ -7,6 +7,7 @@ import sys
 from collections import deque
 from pathlib import Path
 from file_progress import track_files
+from media_tools import bundled_tools
 
 
 class Output:
@@ -43,7 +44,7 @@ class Output:
         return f"CLI exit {code}\n" + log[-2000:]
 
 
-def download(home, output, urls, limits=(), completed=None, transfers=None):
+def download(home, output, urls, limits=(), completed=None, transfers=None, native_dir=None):
     class Progress(logging.Handler):
         def emit(self, record):
             if record.getMessage().startswith("Download finished:"):
@@ -62,7 +63,7 @@ def download(home, output, urls, limits=(), completed=None, transfers=None):
                     connection.execute("VACUUM")
         config.write_text("preallocate: false\n")
     stream = Output()
-    with contextlib.chdir(home), track_files(transfers), contextlib.redirect_stdout(stream), contextlib.redirect_stderr(stream):
+    with contextlib.chdir(home), track_files(transfers), bundled_tools(native_dir), contextlib.redirect_stdout(stream), contextlib.redirect_stderr(stream):
         from cyberdrop_dl.__main__ import run_cdl
         root = logging.getLogger()
         previous, level = root.handlers[:], root.level

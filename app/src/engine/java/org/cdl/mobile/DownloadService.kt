@@ -37,7 +37,8 @@ class DownloadService : Service() {
                 val output = File(filesDir, "staging").apply { mkdirs() }
                 if (!Python.isStarted()) Python.start(AndroidPlatform(applicationContext))
                 val log = Python.getInstance().getModule("bridge").callAttr(
-                    "download", home.path, output.path, links.toTypedArray(), limits, Engine.completed, Engine.transfers
+                    "download", home.path, output.path, links.toTypedArray(), limits, Engine.completed, Engine.transfers,
+                    applicationInfo.nativeLibraryDir
                 ).toString()
                 Engine.status = "Saving to Downloads/CDL…"
                 val latest = Engine.transfers.snapshot().filter { it.complete }.map { it.path }.reversed()

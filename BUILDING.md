@@ -2,13 +2,14 @@
 
 ## Build
 
-Use x86_64 Linux with Git, curl, unzip, make, Python 3.14 with setuptools 84.2.1, Rust stable via rustup, JDK 21, Android SDK platform 36, Build Tools 36.0.0 and NDK 28.2.13676358. Set ANDROID_HOME to the SDK directory. Use a virtual environment for Python build dependencies. From this directory run
+Use x86_64 Linux with Git, curl, tar, xz, unzip, make, Python 3.14 with setuptools 84.2.1, Rust stable via rustup, JDK 21, Android SDK platform 36, Build Tools 36.0.0 and NDK 28.2.13676358. Set ANDROID_HOME to the SDK directory. Use a virtual environment for Python build dependencies. From this directory run
 
 ```sh
 rustup target add --toolchain stable aarch64-linux-android
 ./engine/fetch.sh
 python3.14 -m unittest discover tests
 ./engine/native.sh
+./engine/ffmpeg.sh
 ./gradlew :app:assembleDebug
 adb -d install -r app/build/outputs/apk/debug/app-debug.apk
 ```
@@ -16,6 +17,8 @@ adb -d install -r app/build/outputs/apk/debug/app-debug.apk
 The APK embeds Python through [Chaquopy 17.2](https://chaquo.com/chaquopy/doc/current/android.html). The phone needs no extra runtime. Only the build machine downloads dependencies.
 
 `engine/native.sh` fetches checksum-verified sources and Python headers, builds the missing ARM64 libraries using the NDK and Rust, and calls `engine/wheels.py` to stage local wheels in `engine/wheels/`. PyYAML uses its Python implementation. The small `android-cc` wrapper keeps host include and library paths out of cross-compilation. Re-run this step when changing Python, the native dependencies or the target architecture. Gradle resolves the rest using `engine/constraints.txt`.
+
+`engine/ffmpeg.sh` verifies the unmodified source archive and builds ARM64 FFmpeg and FFprobe with the NDK. Gradle packages the executables as native libraries so Android extracts them at install time. The script also stages licence texts and its own build instructions. When publishing, attach the exact `engine/media/ffmpeg-*.tar.xz` archive and `engine/ffmpeg.sh` to the same release as the signed APK. Update the version, checksum and source links together.
 
 To use an existing checkout at the pinned revision, initialize its submodules and run `python3.14 engine/prepare.py ../cyberdrop-dl` in place of the fetch script. It reads committed files and leaves the checkout untouched.
 
@@ -25,15 +28,16 @@ For the independent direct-file test, run `./gradlew -PdirectOnly :app:assembleD
 
 - `app/src/main/python/file_progress.py` wraps the engine's byte hook during each batch. It forwards samples to `Transfers.kt` at most every 150 ms per file plus start and end events. Check the signatures of `_make_hook` and `download_file` when changing the pinned engine.
 - `ShareActivity.kt` receives shared links and posts count-only notifications. `DownloadQueue.kt` persists the list locally. `DownloadLimits.kt` saves profiles and passes a snapshot of the selected limits to the CLI at the start of each batch.
-
-
 - Dropflow uses Kotlin and Jetpack Compose Material 3. In `app/src/engine/java/org/cdl/mobile`, `MainActivity.kt` owns navigation and theme, `Downloads.kt` renders downloads and file search, `History.kt` queries app-owned files from MediaStore, and `Settings.kt` provides profiles and settings. The original package ID and Downloads/CDL folder preserve compatibility with CDL Mobile.
 - `app/src/engine/java` starts one data-sync foreground service. It embeds Python and passes the URL array to `app/src/main/python/bridge.py`. The bridge sets a private profile, calls the upstream download command with its terminal UI and update check disabled, and returns a summary of the console output.
 - `Export.kt` copies files from private staging into Downloads/CDL using MediaStore after the command returns. It skips .part files and .cdl_hls directories. Keep space for the staged batch and a copy of the largest file. Moving the files means the paths stored in upstream history may become stale.
 - `app/src/direct` contains the independent DownloadManager implementation.
 - `engine/prepare.py` exports the pinned Git trees, maps the aiosqlite submodule to the same location as upstream's wheel, and generates distribution metadata and requirements. It omits psutil on Android and backports.zstd on Python 3.14. Generated files are ignored by Git.
+- `media_tools.py` temporarily routes the engine’s FFmpeg and FFprobe calls to Android’s ProcessBuilder. These tools only handle local files. When changing the engine, check the interfaces in `aio_subprocess` and `ffprobe`.
 
-FFmpeg, browser automation, authentication settings, job recovery and cancellation controls are not included. Hosts or features that require extra executables are outside this initial build. The unit tests simulate the CLI. Verify runtime imports and downloads on an Android device.
+## Device test
+
+With an ARM64 test phone connected via ADB and desktop FFmpeg with libx264 installed, run `./tests/media-device.sh`. Set `ANDROID_SERIAL` to the device shown by `adb devices` if several devices are connected. The script generates synthetic video and silent audio, then installs a separate debug app and instrumentation package. It checks discovery, merging, MP4 optimization and probing through the bundled engine. Remove the test packages with `adb uninstall org.cdl.mobile.mediatest.test` and `adb uninstall org.cdl.mobile.mediatest`.
 
 ## Manual update checks
 

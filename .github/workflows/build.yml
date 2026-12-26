@@ -24,9 +24,13 @@ jobs:
       - run: rustup target add --toolchain stable aarch64-linux-android
       - run: python -m pip install setuptools==84.2.1
       - run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358" ./engine/native.sh
+      - run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358" ./engine/ffmpeg.sh
       - run: ./gradlew --no-daemon :app:assembleDebug -PdropflowRepo="$GITHUB_REPOSITORY"
       - uses: actions/upload-artifact@v4
         with:
           name: dropflow-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            engine/media/ffmpeg-*.tar.xz
+            engine/ffmpeg.sh
           if-no-files-found: error
