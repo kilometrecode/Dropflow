@@ -1,5 +1,6 @@
 package org.cdl.mobile
 
+import kotlinx.coroutines.*
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.*
@@ -24,7 +25,7 @@ fun MainActivity.Settings(profile: String, sheet: (String) -> Unit, theme: Strin
             Text("Downloads", style = MaterialTheme.typography.titleMedium)
             Action("Download profile", profile) { sheet("profiles") }
             HorizontalDivider()
-            Action("Advanced", "Parallel files, delays and retries") { sheet("advanced") }
+            Action("Advanced", "Parallel files, delays and recovery") { sheet("advanced") }
         }
         Panel {
             Text("Appearance", style = MaterialTheme.typography.titleMedium)
@@ -72,7 +73,7 @@ typealias Limits = Map<DownloadLimits.Limit, String>
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LimitsSheet(page: String, profile: String, options: Limits, show: (String) -> Unit, save: (Limits) -> Unit) {
+fun MainActivity.LimitsSheet(page: String, profile: String, options: Limits, show: (String) -> Unit, save: (Limits) -> Unit) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = { show("") }, sheetState = state,
         containerColor = MaterialTheme.colorScheme.surface) {
@@ -126,7 +127,59 @@ fun LimitsSheet(page: String, profile: String, options: Limits, show: (String) -
                     TextButton(onClick = { draft = DownloadLimits.preset("Standard") }) { Text("Reset defaults") }
                     Button(onClick = { save(draft) }, enabled = valid) { Text("Save changes") }
                 }
+                HorizontalDivider()
+                RecoverySettings()
             }
         }
     }
+}
+
+@Composable
+private fun MainActivity.RecoverySettings() {
+    var policy by remember { mutableStateOf(Recovery.policy(this)) }
+    var confirm by remember { mutableStateOf(false) }
+    var clearing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    fun change(next: Policy) {
+        policy = next
+        Recovery.configure(this, next)
+    }
+    Text("Recovery", style = MaterialTheme.typography.titleMedium)
+    Caption("Recovery settings apply immediately. A manual pause always waits for you.")
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Automatic recovery", Modifier.weight(1f))
+        Switch(policy.automatic, { change(policy.copy(automatic = it)) })
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("Resume over Wi-Fi only", Modifier.weight(1f))
+        Switch(policy.wifi, { change(policy.copy(wifi = it)) })
+    }
+    if (policy.automatic) {
+        Text("Maximum recovery attempts")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(1, 3, 5, 10).forEach { n ->
+                FilterChip(policy.maximum == n, { change(policy.copy(maximum = n)) }, label = { Text("$n") })
+            }
+        }
+    }
+    TextButton(onClick = { confirm = true }, enabled = !clearing) { Text("Clear unfinished downloads") }
+    if (confirm) AlertDialog(onDismissRequest = { confirm = false },
+        title = { Text("Remove partial files?") },
+        text = { Text("This clears unfinished files and temporary stream segments. Your saved downloads and list stay intact. Finish or cancel the current batch first.") },
+        confirmButton = { TextButton(onClick = {
+            confirm = false
+            if (Engine.running || Recovery.read(this) != null) toast("Finish or cancel the current batch first")
+            else {
+                clearing = true
+                Engine.clearing = true
+                scope.launch {
+                    val success = withContext(Dispatchers.IO) {
+                        runCatching { clearPartialFiles(java.io.File(filesDir, "staging")) }.isSuccess
+                    }
+                    clearing = false
+                    toast(if (success) "Partial files cleared" else "Couldn’t clear all partial files")
+                }.invokeOnCompletion { Engine.clearing = false }
+            }
+        }) { Text("Clear") } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text("Keep") } })
 }

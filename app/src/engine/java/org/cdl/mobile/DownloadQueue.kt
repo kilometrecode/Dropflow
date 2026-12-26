@@ -23,6 +23,19 @@ object DownloadQueue {
         revision.intValue++
     }
 
+    fun begin(context: Context, batch: Batch, fromQueue: Boolean) {
+        val editor = prefs(context).edit()
+        if (fromQueue) {
+            val left = read(context) - batch.links.toSet()
+            editor.putString(KEY, JSONArray(left).toString())
+        }
+        Recovery.save(editor, batch)
+        if (fromQueue) {
+            revision.intValue++
+            QueueNotice.dismiss(context)
+        }
+    }
+
     fun remove(context: Context, links: Collection<String>) {
         write(context, read(context) - links.toSet())
         QueueNotice.dismiss(context)

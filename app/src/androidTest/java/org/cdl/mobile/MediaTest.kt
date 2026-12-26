@@ -18,6 +18,7 @@ class MediaTest : Instrumentation() {
         val result = Bundle()
         try {
             check(targetContext.packageName.endsWith(".mediatest"))
+            verifyRecovery()
             if (!Python.isStarted()) Python.start(AndroidPlatform(targetContext))
             val work = targetContext.cacheDir
             for (name in listOf("video.ts", "audio.aac")) {

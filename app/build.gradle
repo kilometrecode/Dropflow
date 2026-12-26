@@ -19,8 +19,8 @@ android {
         applicationId = direct ? 'org.cdl.mobile.direct' : 'org.cdl.mobile'
         minSdk 29
         targetSdk 36
-        versionCode 5
-        versionName '0.5.0'
+        versionCode 6
+        versionName '0.6.0'
         def repo = providers.gradleProperty("dropflowRepo").getOrElse("")
         if (repo && !(repo ==~ /[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/)) throw new GradleException("Expected owner and repository")
         buildConfigField "String", "RELEASE_REPO", groovy.json.JsonOutput.toJson(repo)

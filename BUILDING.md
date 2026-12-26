@@ -35,9 +35,15 @@ For the independent direct-file test, run `./gradlew -PdirectOnly :app:assembleD
 - `engine/prepare.py` exports the pinned Git trees, maps the aiosqlite submodule to the same location as upstream's wheel, and generates distribution metadata and requirements. It omits psutil on Android and backports.zstd on Python 3.14. Generated files are ignored by Git.
 - `media_tools.py` temporarily routes the engine’s FFmpeg and FFprobe calls to Android’s ProcessBuilder. These tools only handle local files. When changing the engine, check the interfaces in `aio_subprocess` and `ffprobe`.
 
+## Recovery
+
+`DownloadQueue.begin` commits the active batch and queue removal together. `Recovery.kt` stores links, limits, retry state, completed count, pause reason and export phase in private preferences. `DownloadService` requests intent redelivery and rechecks the saved job ID. The boot receiver only posts a reminder. The activity can also restart interrupted work. User pauses, boot changes, background limits and recognized user stops require manual resumption.
+
+`recovery.py` wraps the pinned engine’s asyncio runner to allow cooperative cancellation and observes structured error summaries. The filename adapter normalizes new empty history entries because this engine writes NULL while its later SQL update expects an empty string. Check these interfaces and range support when upgrading. `Export.kt` journals one MediaStore row before copying. Recovery removes an incomplete row or finishes cleanup of an already published file before continuing. Never clear private staging while the service owns it.
+
 ## Device test
 
-With an ARM64 test phone connected via ADB and desktop FFmpeg with libx264 installed, run `./tests/media-device.sh`. Set `ANDROID_SERIAL` to the device shown by `adb devices` if several devices are connected. The script generates synthetic video and silent audio, then installs a separate debug app and instrumentation package. It checks discovery, merging, MP4 optimization and probing through the bundled engine. Remove the test packages with `adb uninstall org.cdl.mobile.mediatest.test` and `adb uninstall org.cdl.mobile.mediatest`.
+With an ARM64 test phone connected via ADB and desktop FFmpeg with libx264 installed, run `./tests/media-device.sh`. Set `ANDROID_SERIAL` to the device shown by `adb devices` if several devices are connected. The script generates synthetic video and silent audio, then installs a separate debug app and instrumentation package. It serves a synthetic file over loopback and verifies pause, a byte-range request, identical output, recovery from saved state, cancellation, queue isolation and interrupted MediaStore exports. It also checks discovery, merging, MP4 optimization and probing through the bundled engine. Remove the test packages with `adb uninstall org.cdl.mobile.mediatest.test` and `adb uninstall org.cdl.mobile.mediatest`.
 
 ## Manual update checks
 

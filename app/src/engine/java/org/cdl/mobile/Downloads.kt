@@ -28,6 +28,17 @@ fun MainActivity.Downloads(
     active: Boolean, status: String, count: Int, transfers: List<Transfer>, files: List<SavedFile>, history: () -> Unit,
     start: (ArrayList<String>, Boolean) -> Unit
 ) {
+    val batch = remember(Recovery.version) { Recovery.read(this) }
+    val busy = active || batch != null
+    var cancelling by remember { mutableStateOf(false) }
+    if (cancelling && batch != null) AlertDialog(onDismissRequest = { cancelling = false },
+        title = { Text("Cancel this batch?") },
+        text = { Text("Completed files will be saved. Partial files can be cleared in Advanced settings. Links queued for later stay on the list.") },
+        confirmButton = { TextButton(onClick = {
+            cancelling = false
+            Engine.cancel(this)
+        }) { Text("Cancel batch") } },
+        dismissButton = { TextButton(onClick = { cancelling = false }) { Text("Keep batch") } })
     val clipboard = LocalClipboardManager.current
     val focus = LocalFocusManager.current
     val list = rememberLazyListState()
@@ -36,23 +47,44 @@ fun MainActivity.Downloads(
     }
     var reviewQueue by remember(active, openQueue) { mutableStateOf(false) }
     LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 18.dp)) {
-        if (active) item(key = "batch") {
-            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                Spacer(Modifier.width(12.dp))
-                Text(when {
-                    status.startsWith("Saving") -> status
-                    transfers.isEmpty() && count == 0 -> "Finding files…"
-                    else -> "${transfers.count { !it.complete }} active  ·  $count downloaded"
-                }, style = MaterialTheme.typography.titleMedium)
+        if (batch != null) item(key = "batch") {
+            val paused = batch.paused.isNotEmpty()
+            val waiting = status.startsWith("Waiting")
+            Panel {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (active && !waiting) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Spacer(Modifier.width(12.dp))
+                    }
+                    Text(when {
+                        paused && active -> "Pausing…"
+                        paused -> batch.paused
+                        batch.cancelling -> "Cancelling · saving completed files…"
+                        batch.exporting -> "Saving to Downloads/CDL…"
+                        waiting || transfers.isEmpty() -> status.ifBlank { "Preparing downloads…" }
+                        else -> "${transfers.count { !it.complete }} active"
+                    }, style = MaterialTheme.typography.titleMedium)
+                }
+                val links = if (batch.links.size == 1) "1 link" else "${batch.links.size} links"
+                Caption("$links  ·  ${maxOf(batch.completed, count)} downloaded")
+                if (paused && status.startsWith("Download interrupted.")) Caption(status.substringAfter('\n'))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (paused && !active) {
+                        Button(onClick = { Engine.resume(this@Downloads) }) { Text("Resume") }
+                    } else if (!batch.cancelling) {
+                        OutlinedButton(onClick = { Engine.pause(this@Downloads) }, enabled = !paused) { Text("Pause") }
+                    }
+                    if (!batch.cancelling && !batch.exporting)
+                        TextButton(onClick = { cancelling = true }) { Text("Cancel") }
+                }
             }
         }
-        if (active && queue.isNotEmpty()) item(key = "later") {
+        if (busy && queue.isNotEmpty()) item(key = "later") {
             TextButton(onClick = { reviewQueue = !reviewQueue }) {
                 Text(if (reviewQueue) "Hide download list" else "Review ${queue.size} queued for later")
             }
         }
-        if (queue.isNotEmpty() && (!active || reviewQueue)) item(key = "queue") {
+        if (queue.isNotEmpty() && (!busy || reviewQueue)) item(key = "queue") {
             Panel {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Download list", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
@@ -73,14 +105,14 @@ fun MainActivity.Downloads(
                     Text(if (expanded) "Show less" else "Show all ${queue.size} links")
                 }
                 ProfileRow(profile, profiles)
-                Button(onClick = { focus.clearFocus(); start(ArrayList(queue), true) }, enabled = !active,
+                Button(onClick = { focus.clearFocus(); start(ArrayList(queue), true) }, enabled = !busy,
                     modifier = Modifier.fillMaxWidth().height(50.dp),
                     shape = RoundedCornerShape(16.dp)) {
-                    Text(if (active) "Batch in progress" else if (queue.size == 1) "Start download" else "Start downloads")
+                    Text(if (busy) "Batch in progress" else if (queue.size == 1) "Start download" else "Start downloads")
                 }
             }
         }
-        if (!active) item(key = "manual") {
+        if (!busy) item(key = "manual") {
             Panel {
                 Text("New download", style = MaterialTheme.typography.titleMedium)
                 TextField(input, edit, Modifier.fillMaxWidth(), maxLines = 5,
@@ -109,7 +141,7 @@ fun MainActivity.Downloads(
                 }
             }
         }
-        if (!active && status.isNotBlank()) item(key = "result") {
+        if (!busy && status.isNotBlank()) item(key = "result") {
             var detail by remember(status) { mutableStateOf(false) }
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {

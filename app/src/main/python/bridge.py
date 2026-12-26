@@ -8,6 +8,7 @@ from collections import deque
 from pathlib import Path
 from file_progress import track_files
 from media_tools import bundled_tools
+from recovery import recoverable
 
 
 class Output:
@@ -44,7 +45,7 @@ class Output:
         return f"CLI exit {code}\n" + log[-2000:]
 
 
-def download(home, output, urls, limits=(), completed=None, transfers=None, native_dir=None):
+def download(home, output, urls, limits=(), completed=None, transfers=None, native_dir=None, control=None):
     class Progress(logging.Handler):
         def emit(self, record):
             if record.getMessage().startswith("Download finished:"):
@@ -63,7 +64,7 @@ def download(home, output, urls, limits=(), completed=None, transfers=None, nati
                     connection.execute("VACUUM")
         config.write_text("preallocate: false\n")
     stream = Output()
-    with contextlib.chdir(home), track_files(transfers), bundled_tools(native_dir), contextlib.redirect_stdout(stream), contextlib.redirect_stderr(stream):
+    with contextlib.chdir(home), track_files(transfers), bundled_tools(native_dir), recoverable(control), contextlib.redirect_stdout(stream), contextlib.redirect_stderr(stream):
         from cyberdrop_dl.__main__ import run_cdl
         root = logging.getLogger()
         previous, level = root.handlers[:], root.level
@@ -81,4 +82,6 @@ def download(home, output, urls, limits=(), completed=None, transfers=None, nati
                     root.removeHandler(handler)
                     handler.close()
             root.setLevel(level)
+    if code and control is not None:
+        control.issue("failed")
     return stream.summary(code)
