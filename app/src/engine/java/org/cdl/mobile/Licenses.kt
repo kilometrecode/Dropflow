@@ -81,8 +81,14 @@ fun MainActivity.Licenses(close: () -> Unit) {
                             Action("Cyberdrop-DL source", "Version ${BuildConfig.ENGINE_VERSION}") {
                                 browse("https://github.com/Cyberdrop-DL/cyberdrop-dl/tree/${BuildConfig.ENGINE_REVISION}")
                             }
-                            if (BuildConfig.RELEASE_REPO.isNotEmpty()) Action("Dropflow source", BuildConfig.RELEASE_REPO) {
+                            if (BuildConfig.RELEASE_REPO.isNotEmpty()) Action("This app's source", BuildConfig.RELEASE_REPO) {
                                 browse("https://github.com/${BuildConfig.RELEASE_REPO}")
+                            }
+                            Action("Original Dropflow", "By nab240100 · GNU GPL 3.0") {
+                                browse("https://github.com/nab240100/Dropflow")
+                            }
+                            Action("Cyberdrop-DL project", "The download engine, by the Cyberdrop-DL contributors") {
+                                browse("https://github.com/Cyberdrop-DL/cyberdrop-dl")
                             }
                             Action("Python 3.14", "Python Software Foundation and contributors") { show("Python", "Python.txt") }
                             Action("Chaquopy", "MIT") { show("Chaquopy", "Chaquopy.txt") }

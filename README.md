@@ -2,11 +2,13 @@
 
 **Powered by CyberDL** · Android 10+ · ARM64 · [GPL-3.0-only](LICENSE)
 
+> **About this fork.** This is a personal fork of [Dropflow by nab240100](https://github.com/nab240100/Dropflow), maintained at [kilometrecode/Dropflow](https://github.com/kilometrecode/Dropflow). It is sideloaded only and is not published on Google Play or the App Store. Builds from this fork are signed with a different key from the original, so they won't install over an original Dropflow APK. See [Credits](#credits) for the projects it is built on.
+
 Dropflow is an independent Android app for [Cyberdrop-DL](https://github.com/Cyberdrop-DL/cyberdrop-dl). Share links from other apps, review them together and start a batch when you’re ready. The APK includes Python and the download engine. No Termux setup is required.
 
-[Get the latest release](https://github.com/nab240100/Dropflow/releases/latest) · [Build from source](BUILDING.md) · [Upstream engine revision](engine/revision)
+[Get the latest release](https://github.com/kilometrecode/Dropflow/releases/latest) · [Build from source](BUILDING.md) · [Upstream engine revision](engine/revision)
 
-Release signing certificate (SHA-256)
+Original Dropflow release signing certificate (SHA-256). This fork's own releases will list their own certificate.
 
 `f586f1e7ddf50aa3264b3bfb405c8cc7e47886655a59c9fd90a147b1b33e0ede`
 
@@ -49,6 +51,19 @@ See **Settings → Open-source licences** for offline notices, or get the [FFmpe
 Dropflow is experimental. Some streams use unsupported formats or require authentication, a browser or DRM. Dropflow does not provide login settings, browser automation, transcoding or DRM support. Downloads use private staging until the batch finishes. Leave space for the batch and an extra copy of its largest file.
 
 History lists exported files that still exist. The engine separately tracks previously downloaded URLs and can skip a file even after you delete it. App-private logs may contain sensitive URLs. Remove them before sharing logs.
+
+## Credits
+
+This app is built on the work of these projects. Each keeps its own licence.
+
+- [Cyberdrop-DL](https://github.com/Cyberdrop-DL/cyberdrop-dl), the download engine, by the Cyberdrop-DL contributors (GPL-3.0).
+- [Dropflow](https://github.com/nab240100/Dropflow) by nab240100, the Android app this fork starts from (GPL-3.0).
+- [Python](https://www.python.org/) and [Chaquopy](https://chaquo.com/chaquopy/) for running Python on Android.
+- [FFmpeg](https://ffmpeg.org/) for local media tools (LGPL 2.1 or later).
+
+## Support
+
+This fork has no ads. Donations are optional. When a donation link is set as the `DONATE_URL` repository variable, builds show a **Support development** entry in Settings.
 
 ## Project status
 

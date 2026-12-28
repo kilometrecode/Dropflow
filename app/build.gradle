@@ -24,6 +24,10 @@ android {
         def repo = providers.gradleProperty("dropflowRepo").getOrElse("")
         if (repo && !(repo ==~ /[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/)) throw new GradleException("Expected owner and repository")
         buildConfigField "String", "RELEASE_REPO", groovy.json.JsonOutput.toJson(repo)
+        // Optional donation page shown in Settings, for example a GitHub Sponsors or Ko-fi link.
+        def donate = providers.gradleProperty("donateUrl").getOrElse("").trim()
+        if (donate && !(donate ==~ /https:\/\/[A-Za-z0-9.-]+(\/[A-Za-z0-9._~\/-]*)?/)) throw new GradleException("donateUrl must be a plain https link")
+        buildConfigField "String", "DONATE_URL", groovy.json.JsonOutput.toJson(donate)
         if (!direct) {
             def metadata = rootProject.fileTree("engine/generated").matching { include "cyberdrop_dl-*.dist-info/METADATA" }.singleFile
             def engineVersion = metadata.readLines().find { it.startsWith("Version: ") }.substring(9)

@@ -10,14 +10,14 @@ brotli==1.2.1
 certifi==2026.11.20
 cffi==2.1.1
 curl-cffi==0.17.1
-cyclopts==5.10.0
+cyclopts==5.9.0
 docstring-parser==0.18.0
 frozenlist==1.8.0
 idna==3.22
 imagesize==2.0.1
 m3u8==6.0.0
-markdown==3.11.5
-markdown-it-py==4.4.0
+markdown==3.11.3
+markdown-it-py==4.3.0
 mdurl==0.1.2
 multidict==7.3.0
 prompt_toolkit==3.0.53
@@ -26,7 +26,7 @@ pycparser==3.12
 pycryptodome==4.8.0
 pydantic==2.14.4
 pydantic-core==2.50.5
-pygments==2.21.1
+pygments==2.21.0
 pyyaml==6.0.5
 questionary==2.1.1
 rich==15.0.0

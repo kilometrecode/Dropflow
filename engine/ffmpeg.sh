@@ -14,6 +14,21 @@ fi
 echo "8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac  $src" | sha256sum -c
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+
+# Check the archive against FFmpeg's release signature as well as the checksum above.
+# Fingerprint of the "FFmpeg release signing key", as published on https://ffmpeg.org/download.html
+ffmpeg_key=FCF986EA15E6E293A5644F10B4322F04D67658D8
+export GNUPGHOME="$work/gnupg"
+mkdir -m 700 "$GNUPGHOME"
+curl --retry 3 -fsSL "https://ffmpeg.org/releases/$src.asc" -o "$GNUPGHOME/release.asc"
+curl --retry 3 -fsSL "https://ffmpeg.org/ffmpeg-devel.asc" -o "$GNUPGHOME/key.asc"
+gpg --batch --quiet --import "$GNUPGHOME/key.asc"
+status=$(gpg --batch --status-fd 1 --verify "$GNUPGHOME/release.asc" "$src" 2>/dev/null) \
+    || { echo "FFmpeg signature check failed" >&2; exit 1; }
+grep '^\[GNUPG:\] VALIDSIG ' <<<"$status" | grep -qw "$ffmpeg_key" \
+    || { echo "FFmpeg signature is not from the release key $ffmpeg_key" >&2; exit 1; }
+echo "FFmpeg signature verified ($ffmpeg_key)"
+unset GNUPGHOME
 tar -xf "$src" --strip-components=1 -C "$work"
 cd "$work"
 ./configure --target-os=android --arch=aarch64 --enable-cross-compile \

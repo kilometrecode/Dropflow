@@ -38,6 +38,7 @@ fun MainActivity.Settings(profile: String, sheet: (String) -> Unit, theme: Strin
         Panel {
             Text("Dropflow ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleMedium)
             Caption("Powered by CyberDL  ·  Cyberdrop-DL ${BuildConfig.ENGINE_VERSION}")
+            Caption("Based on Dropflow by nab240100")
             Caption("Includes FFmpeg and FFprobe 8.1.4 · LGPL 2.1 or later")
             Action("Open-source licences", "Read licences, credits and build information") { licenses = true }
             OutlinedButton(onClick = check, enabled = update != "Checking…",
@@ -53,6 +54,12 @@ fun MainActivity.Settings(profile: String, sheet: (String) -> Unit, theme: Strin
                 }) { Text("Dropflow releases") }
             }
             Caption("Manual checks only. Engine updates come with a new Dropflow APK.")
+            if (BuildConfig.DONATE_URL.isNotBlank()) {
+                HorizontalDivider()
+                Action("Support development", "Donations are optional and help keep this fork going") {
+                    open(Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.DONATE_URL)))
+                }
+            }
         }
     }
 }
