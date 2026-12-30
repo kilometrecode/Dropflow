@@ -9,7 +9,7 @@ private fun fetch(url: String): JSONObject {
     try {
         request.connectTimeout = 10000
         request.readTimeout = 12000
-        request.setRequestProperty("User-Agent", "Dropflow/${BuildConfig.VERSION_NAME}")
+        request.setRequestProperty("User-Agent", "gooner-dl/${BuildConfig.VERSION_NAME}")
         check(request.responseCode == 200) { "HTTP ${request.responseCode}" }
         return request.inputStream.bufferedReader().use { JSONObject(it.readText()) }
     } finally {
@@ -44,5 +44,5 @@ fun checkUpdates(): String {
     val engine = checkRelease(BuildConfig.ENGINE_VERSION) {
         fetch("https://pypi.org/pypi/cyberdrop-dl/json").getJSONObject("info").getString("version")
     }
-    return "Dropflow\n$app\n\nCyberdrop-DL\n$engine"
+    return "gooner-dl\n$app\n\nCyberdrop-DL\n$engine"
 }

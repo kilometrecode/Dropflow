@@ -89,7 +89,7 @@ object Recovery {
         val intent = Intent(c, MainActivity::class.java).setAction(QueueNotice.OPEN)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         return Notification.Builder(c, "batch").setSmallIcon(R.drawable.notify_drop)
-            .setContentTitle("Dropflow").setContentText(message).setOngoing(ongoing).setAutoCancel(!ongoing)
+            .setContentTitle("gooner-dl").setContentText(message).setOngoing(ongoing).setAutoCancel(!ongoing)
             .setContentIntent(PendingIntent.getActivity(c, 1, intent, PendingIntent.FLAG_IMMUTABLE)).build()
     }
 

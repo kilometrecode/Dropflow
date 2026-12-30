@@ -27,10 +27,11 @@ jobs:
       - run: rustup target add --toolchain stable aarch64-linux-android
       - run: python -m pip install --require-hashes --no-deps -r engine/build-requirements.txt
       - run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358" ./engine/native.sh
+      - run: python engine/lock.py
       - run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358" ./engine/ffmpeg.sh
       - env:
           DONATE_URL: ${{ vars.DONATE_URL }}
-        run: ./gradlew --no-daemon :app:assembleDebug -PdropflowRepo="$GITHUB_REPOSITORY" -PdonateUrl="$DONATE_URL"
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease -PdropflowRepo="$GITHUB_REPOSITORY" -PdonateUrl="$DONATE_URL"
       # Records where every bundled Python package came from, so a later change can pin them by hash.
       - name: Record bundled Python packages
         if: always()
@@ -52,9 +53,15 @@ jobs:
           name: build-info
           path: build-info/
           if-no-files-found: warn
+      # Unsigned release APK: sign it on your own machine with your own key (see BUILDING.md).
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: dropflow-debug
+          name: gooner-dl-release-unsigned
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gooner-dl-debug
           path: |
             app/build/outputs/apk/debug/*.apk
             engine/media/ffmpeg-*.tar.xz

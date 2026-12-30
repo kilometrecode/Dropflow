@@ -2,7 +2,7 @@
 
 **Powered by CyberDL** · Android 10+ · ARM64 · [GPL-3.0-only](LICENSE)
 
-> **About this fork.** This is a personal fork of [Dropflow by nab240100](https://github.com/nab240100/Dropflow), maintained at [kilometrecode/Dropflow](https://github.com/kilometrecode/Dropflow). It is sideloaded only and is not published on Google Play or the App Store. Builds from this fork are signed with a different key from the original, so they won't install over an original Dropflow APK. See [Credits](#credits) for the projects it is built on.
+> **About this fork.** gooner-dl (package `com.kilometrecode.goonerdl`) is a personal fork of [Dropflow by nab240100](https://github.com/nab240100/Dropflow), maintained at [kilometrecode/Dropflow](https://github.com/kilometrecode/Dropflow). It is sideloaded only and is not published on Google Play or the App Store. Builds from this fork are signed with a different key from the original, so they install as a separate app alongside the original Dropflow. See [Credits](#credits) for the projects it is built on.
 
 Dropflow is an independent Android app for [Cyberdrop-DL](https://github.com/Cyberdrop-DL/cyberdrop-dl). Share links from other apps, review them together and start a batch when you’re ready. The APK includes Python and the download engine. No Termux setup is required.
 

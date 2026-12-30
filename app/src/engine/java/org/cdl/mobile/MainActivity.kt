@@ -129,7 +129,7 @@ class MainActivity : ComponentActivity() {
                         Spacer(Modifier.width(10.dp))
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(listOf("Dropflow", "History", "Settings")[tab],
+                        Text(listOf("gooner-dl", "History", "Settings")[tab],
                             style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                         if (tab == 0) Caption("Powered by CyberDL")
                     }

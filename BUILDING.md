@@ -10,6 +10,7 @@ rustup target add --toolchain stable aarch64-linux-android
 python3.14 -m unittest discover tests
 ./engine/native.sh
 ./engine/ffmpeg.sh
+python3.14 engine/lock.py
 ./gradlew :app:assembleDebug
 adb -d install -r app/build/outputs/apk/debug/app-debug.apk
 ```

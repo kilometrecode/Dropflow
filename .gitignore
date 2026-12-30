@@ -12,6 +12,7 @@ __pycache__/
 engine/generated/
 engine/upstream/
 engine/requirements.txt
+engine/requirements-locked.txt
 engine/wheels/
 
 # Signing and local configuration

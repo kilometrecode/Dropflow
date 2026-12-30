@@ -16,7 +16,7 @@ android {
     namespace 'org.cdl.mobile'
     compileSdk 36
     defaultConfig {
-        applicationId = direct ? 'org.cdl.mobile.direct' : 'org.cdl.mobile'
+        applicationId = direct ? 'com.kilometrecode.goonerdl.direct' : 'com.kilometrecode.goonerdl'
         minSdk 29
         targetSdk 36
         versionCode 6
@@ -34,7 +34,7 @@ android {
             buildConfigField "String", "ENGINE_VERSION", groovy.json.JsonOutput.toJson(engineVersion)
             buildConfigField "String", "ENGINE_REVISION", groovy.json.JsonOutput.toJson(rootProject.file("engine/revision").text.trim())
         }
-        resValue('string', 'app_name', direct ? 'CDL Direct' : 'Dropflow')
+        resValue('string', 'app_name', direct ? 'gooner-dl Direct' : 'gooner-dl')
         ndk { abiFilters 'arm64-v8a' }
     }
     if (!direct) {
@@ -60,9 +60,10 @@ if (!direct) {
             version = '3.14'
             extractPackages 'cyberdrop_dl', 'Crypto'
             pip {
+                // Every package is pinned by SHA-256: PyPI hashes plus hashes of the wheels native.sh built.
                 options "--find-links", rootProject.file("engine/wheels").absolutePath
-                options "-c", rootProject.file("engine/constraints.txt").absolutePath
-                install '-r', rootProject.file('engine/requirements.txt').absolutePath
+                options "--require-hashes"
+                install '-r', rootProject.file('engine/requirements-locked.txt').absolutePath
             }
         }
         sourceSets {
@@ -78,6 +79,9 @@ if (!direct) {
                 if (!rootProject.file("engine/media/jni/arm64-v8a/lib${tool}.so").isFile()) {
                     throw new GradleException('Run ./engine/ffmpeg.sh before building.')
                 }
+            }
+            if (!rootProject.file('engine/requirements-locked.txt').isFile()) {
+                throw new GradleException('Run python3.14 engine/lock.py after ./engine/native.sh.')
             }
             def prepared = rootProject.file('engine/generated/revision.txt')
             if (!prepared.exists() || prepared.text.trim() != rootProject.file('engine/revision').text.trim()) {

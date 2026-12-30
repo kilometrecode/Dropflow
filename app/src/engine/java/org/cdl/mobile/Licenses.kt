@@ -69,7 +69,7 @@ fun MainActivity.Licenses(close: () -> Unit) {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         item {
                             Text("FFmpeg and FFprobe 8.1.4", style = MaterialTheme.typography.titleMedium)
-                            Text("Dropflow uses code from the FFmpeg project under the GNU Lesser General Public License version 2.1 or later. Copyright © the FFmpeg developers.")
+                            Text("gooner-dl uses code from the FFmpeg project under the GNU Lesser General Public License version 2.1 or later. Copyright © the FFmpeg developers.")
                             Action("GNU LGPL 2.1", "Read the full licence") { show("GNU LGPL 2.1", "LGPL-2.1.txt") }
                             Action("FFmpeg licence notes", "Upstream licensing details") { show("FFmpeg", "FFmpeg.txt") }
                             Action("Build instructions", "Unmodified source · ARM64 configuration") { show("Build script", "ffmpeg.sh") }
@@ -77,7 +77,7 @@ fun MainActivity.Licenses(close: () -> Unit) {
                                 browse("https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz")
                             }
                             HorizontalDivider()
-                            Action("Dropflow and Cyberdrop-DL", "GNU GPL 3.0") { show("GNU GPL 3.0", "GPL-3.0.txt") }
+                            Action("gooner-dl, Dropflow and Cyberdrop-DL", "GNU GPL 3.0") { show("GNU GPL 3.0", "GPL-3.0.txt") }
                             Action("Cyberdrop-DL source", "Version ${BuildConfig.ENGINE_VERSION}") {
                                 browse("https://github.com/Cyberdrop-DL/cyberdrop-dl/tree/${BuildConfig.ENGINE_REVISION}")
                             }
