@@ -33,7 +33,7 @@ object QueueNotice {
         val tap = PendingIntent.getActivity(context, ID, open, PendingIntent.FLAG_IMMUTABLE)
         val notification = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.notify_drop)
-            .setColor(0xff058573.toInt())
+            .setColor(0xff6e8f1c.toInt())
             .setContentTitle(message)
             .setContentText("Tap to review your download list")
             .setContentIntent(tap)

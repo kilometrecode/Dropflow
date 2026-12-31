@@ -107,7 +107,7 @@ fun MainActivity.Downloads(
                 ProfileRow(profile, profiles)
                 Button(onClick = { focus.clearFocus(); start(ArrayList(queue), true) }, enabled = !busy,
                     modifier = Modifier.fillMaxWidth().height(50.dp),
-                    shape = RoundedCornerShape(16.dp)) {
+                    shape = RoundedCornerShape(10.dp)) {
                     Text(if (busy) "Batch in progress" else if (queue.size == 1) "Start download" else "Start downloads")
                 }
             }
@@ -123,7 +123,7 @@ fun MainActivity.Downloads(
                         if (text.isBlank()) toast("Clipboard is empty")
                         else edit(listOf(input.trim(), text).filter(String::isNotBlank).joinToString("\n"))
                     }) { Text("Paste") } },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(8.dp),
                     colors = TextFieldDefaults.colors(
                         unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                         focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -134,7 +134,7 @@ fun MainActivity.Downloads(
                     if (!DownloadQueue.fits(links) || links.any { !DownloadQueue.valid(it) }) toast("Enter 1–100 HTTPS links, one per line.")
                     else { focus.clearFocus(); start(ArrayList(links), false) }
                 }, modifier = Modifier.fillMaxWidth().height(50.dp),
-                    shape = RoundedCornerShape(16.dp)) {
+                    shape = RoundedCornerShape(10.dp)) {
                     Icon(painterResource(R.drawable.download), null, Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Download")
@@ -204,7 +204,7 @@ fun MainActivity.History(files: List<SavedFile>) {
     }
     OutlinedTextField(search, { search = it }, Modifier.fillMaxWidth(), singleLine = true,
         leadingIcon = { Icon(Icons.Default.Search, null) }, placeholder = { Text("Search files or albums") },
-        shape = RoundedCornerShape(18.dp))
+        shape = RoundedCornerShape(10.dp))
     Spacer(Modifier.height(14.dp))
     Caption("${filtered.size} saved  ·  Downloads/CDL")
     LazyColumn(contentPadding = PaddingValues(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -219,7 +219,8 @@ private fun MainActivity.FileRow(file: SavedFile) {
     Surface(onClick = {
         open(Intent(Intent.ACTION_VIEW).setDataAndType(file.uri, contentResolver.getType(file.uri))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-    }, shape = RoundedCornerShape(16.dp)) {
+    }, shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(12.dp))

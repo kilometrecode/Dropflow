@@ -24,17 +24,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.*
 
+// gooner-dl's own look: OLED black with a lime accent (dark), olive on warm white (light).
 private val dark = darkColorScheme(
-    primary = Color(0xff65dbbc), onPrimary = Color(0xff00382f),
-    background = Color(0xff101414), surface = Color(0xff1b2120),
-    surfaceContainer = Color(0xff171e1d), surfaceVariant = Color(0xff25302e),
-    secondaryContainer = Color(0xff204b42), onSecondaryContainer = Color(0xff88efd2),
-    onBackground = Color(0xffe1e9e6), onSurface = Color(0xffe1e9e6), onSurfaceVariant = Color(0xffa8b5b0))
+    primary = Color(0xffc8f560), onPrimary = Color(0xff172000),
+    background = Color(0xff000000), surface = Color(0xff0e0e0e),
+    surfaceContainer = Color(0xff0e0e0e), surfaceContainerLow = Color(0xff0a0a0a),
+    surfaceContainerHigh = Color(0xff161616), surfaceContainerHighest = Color(0xff2a2a2a),
+    surfaceVariant = Color(0xff1a1a1a),
+    secondaryContainer = Color(0xff26310c), onSecondaryContainer = Color(0xffdfff9a),
+    outline = Color(0xff3a3a3a), outlineVariant = Color(0xff262626),
+    onBackground = Color(0xfff2f2f2), onSurface = Color(0xfff2f2f2), onSurfaceVariant = Color(0xff9e9e9e))
 private val light = lightColorScheme(
-    primary = Color(0xff006b57), background = Color(0xfff2f7f5), surface = Color.White,
-    surfaceContainer = Color.White, surfaceVariant = Color(0xffedf4f1),
-    secondaryContainer = Color(0xffc9f3e6), onSecondaryContainer = Color(0xff004535),
-    onBackground = Color(0xff17211e), onSurface = Color(0xff17211e), onSurfaceVariant = Color(0xff52635d))
+    primary = Color(0xff4a6300), onPrimary = Color.White,
+    background = Color(0xfff5f5f0), surface = Color.White,
+    surfaceContainer = Color.White, surfaceContainerHighest = Color(0xffe3e6d8),
+    surfaceVariant = Color(0xffeef0e6),
+    secondaryContainer = Color(0xffdcef9f), onSecondaryContainer = Color(0xff222e00),
+    outline = Color(0xffc4c8b8), outlineVariant = Color(0xffe1e4d6),
+    onBackground = Color(0xff1a1c16), onSurface = Color(0xff1a1c16), onSurfaceVariant = Color(0xff5a5e50))
 
 class MainActivity : ComponentActivity() {
     private val prefs by lazy { getSharedPreferences("ui", MODE_PRIVATE) }
@@ -56,7 +63,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (intent.action == QueueNotice.OPEN && savedInstanceState == null) openQueue++
         setContent {
-            var theme by remember { mutableStateOf(prefs.getString("theme", "System") ?: "System") }
+            var theme by remember { mutableStateOf(prefs.getString("theme", "Dark") ?: "Dark") }
             val night = theme == "Dark" || theme == "System" && isSystemInDarkTheme()
             LaunchedEffect(night) {
                 val bars = if (night) SystemBarStyle.dark(0) else SystemBarStyle.light(0, 0)
@@ -108,17 +115,20 @@ class MainActivity : ComponentActivity() {
             }
         }
         BackHandler(tab != 0 && sheet.isEmpty()) { tab = 0 }
-        Scaffold(bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                listOf("Downloads", "History", "Settings").forEachIndexed { i, title ->
-                    NavigationBarItem(selected = tab == i, onClick = { tab = i }, label = { Text(title) },
-                        icon = {
-                            when (i) {
-                                0 -> Icon(painterResource(R.drawable.download), null, Modifier.size(24.dp))
-                                1 -> Icon(Icons.Default.DateRange, null)
-                                else -> Icon(Icons.Default.Settings, null)
-                            }
-                        })
+        Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = {
+            Column {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                    listOf("Downloads", "History", "Settings").forEachIndexed { i, title ->
+                        NavigationBarItem(selected = tab == i, onClick = { tab = i }, label = { Text(title) },
+                            icon = {
+                                when (i) {
+                                    0 -> Icon(painterResource(R.drawable.download), null, Modifier.size(24.dp))
+                                    1 -> Icon(Icons.Default.DateRange, null)
+                                    else -> Icon(Icons.Default.Settings, null)
+                                }
+                            })
+                    }
                 }
             }
         }) { padding ->
@@ -174,7 +184,8 @@ class MainActivity : ComponentActivity() {
     color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable fun Panel(content: @Composable ColumnScope.() -> Unit) {
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp)) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
     }
 }
