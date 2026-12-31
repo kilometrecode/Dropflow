@@ -19,7 +19,7 @@ android {
         applicationId = direct ? 'com.kilometrecode.goonerdl.direct' : 'com.kilometrecode.goonerdl'
         minSdk 29
         targetSdk 36
-        versionCode 6
+        versionCode 7
         versionName '0.6.0'
         def repo = providers.gradleProperty("dropflowRepo").getOrElse("")
         if (repo && !(repo ==~ /[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/)) throw new GradleException("Expected owner and repository")

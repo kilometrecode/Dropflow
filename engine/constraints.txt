@@ -20,7 +20,7 @@ markdown==3.11.3
 markdown-it-py==4.3.0
 mdurl==0.1.2
 multidict==7.3.0
-prompt_toolkit==3.0.53
+prompt-toolkit==3.0.53
 propcache==0.5.4
 pycparser==3.12
 pycryptodome==4.8.0
