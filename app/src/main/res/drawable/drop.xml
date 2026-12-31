@@ -1,5 +1,6 @@
+<!-- gooner-dl logo: two stacked download arrows on a lime circle. Used in the app header and by the share target. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
-    <path android:fillColor="#6E8F1C" android:pathData="M24,1C19,9 6,21 6,29a18,18 0,0 0,36 0C42,21 29,9 24,1"/>
-    <path android:fillColor="#E4FFA8" android:pathData="M24,1C19,9 6,21 6,29q0,7 5,12C9,25 33,26 24,1"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M22,18h4v12l5,-5 3,3 -10,10 -10,-10 3,-3 5,5z"/>
+    <path android:fillColor="#C8F560" android:pathData="M24,0a24,24 0 1,0 0,48a24,24 0 1,0 0,-48z"/>
+    <path android:strokeColor="#000000" android:strokeWidth="4.12" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M16.14,15.76L24,23.63L31.86,15.76M16.14,24.37L24,32.24L31.86,24.37"/>
 </vector>
