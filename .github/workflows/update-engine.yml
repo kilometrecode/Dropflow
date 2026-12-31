@@ -1,0 +1,91 @@
+name: Update engine
+# One button: move gooner-dl to a newer Cyberdrop-DL, build it, and save the change
+# on its own branch with a pull request. main only changes when that pull request is merged.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Cyberdrop-DL branch, tag or commit (main = newest)
+        default: main
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency: update-engine
+jobs:
+  bump:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.bump.outputs.changed }}
+      branch: ${{ steps.push.outputs.branch }}
+      short: ${{ steps.bump.outputs.short }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.14'
+      - name: Get Cyberdrop-DL
+        run: |
+          git clone --no-checkout --filter=blob:none https://github.com/Cyberdrop-DL/cyberdrop-dl.git engine/upstream
+          git -C engine/upstream fetch -q origin --tags
+      - name: Move the engine pin
+        id: bump
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          python engine/bump.py "$REF" engine/upstream
+          cat engine/update-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the app's hooks in the new engine
+        if: steps.bump.outputs.changed == 'true'
+        run: |
+          ./engine/fetch.sh
+          python engine/check_engine.py
+          python -m unittest discover tests
+      - name: Save on a branch
+        id: push
+        if: steps.bump.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHORT: ${{ steps.bump.outputs.short }}
+        run: |
+          branch="engine-update/$SHORT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add engine/revision engine/constraints.txt engine/requirements-pinned.txt engine/native.sh engine/wheels.py app/build.gradle
+          git commit -q -F - < engine/update-summary.md
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$branch"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+  build:
+    needs: bump
+    if: needs.bump.outputs.changed == 'true'
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ needs.bump.outputs.branch }}
+  pull-request:
+    needs: [bump, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ needs.bump.outputs.branch }}
+          SHORT: ${{ needs.bump.outputs.short }}
+        run: |
+          url="https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1"
+          body="Built in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Download gooner-dl-release-unsigned there, sign it, install it, and merge this once it works on your phone."
+          if gh api "repos/$GITHUB_REPOSITORY/pulls" -f head="$BRANCH" -f base=main -f title="Update engine to Cyberdrop-DL $SHORT" -f body="$body" --jq .html_url > pr.txt 2> err.txt; then
+            echo "Pull request: $(cat pr.txt)" >> "$GITHUB_STEP_SUMMARY"
+          elif gh api "repos/$GITHUB_REPOSITORY/pulls?head=${GITHUB_REPOSITORY_OWNER}:$BRANCH&state=open" --jq '.[0].html_url // empty' > pr.txt && [ -s pr.txt ]; then
+            echo "Pull request (already open): $(cat pr.txt)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            cat err.txt
+            echo "Couldn't open a pull request automatically. Open one here: $url" >> "$GITHUB_STEP_SUMMARY"
+          fi

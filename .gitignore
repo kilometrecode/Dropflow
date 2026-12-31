@@ -27,3 +27,4 @@ keystore.properties
 engine/media/
 app/src/androidTest/assets/*.ts
 app/src/androidTest/assets/*.aac
+engine/update-summary.md

@@ -52,6 +52,16 @@ With an ARM64 test phone connected via ADB and desktop FFmpeg with libx264 insta
 
 The included Actions workflow uses the current GitHub repository for update checks. For a local build, pass `-PdropflowRepo=owner/repository` to Gradle once the project has a public GitHub release. Use stable tags like `v0.4.0` matching the app version. Without this property the UI explains that app checks are unavailable.
 
+## Updating the engine with one button
+
+**Actions → Update engine → Run workflow** moves the bundled Cyberdrop-DL to the newest commit on its main branch, or to the branch, tag or commit you type. Upstream fixes for sites usually land on main well before a release.
+
+1. `engine/bump.py` writes the new commit to `engine/revision`. It only accepts commits on upstream's main branch or with a release tag. It takes the Android dependency set and SHA-256 hashes from upstream's own `uv.lock`, checks every hash again against PyPI, rewrites `constraints.txt` and `requirements-pinned.txt`, moves the source builds in `native.sh` and `wheels.py` to the locked versions, and raises `versionCode` so the build installs over the previous one. It stops without changing anything if a new dependency has no Android wheel, because that needs a new native build.
+2. `engine/check_engine.py` reads the staged engine and fails if a function the app patches or calls has moved, if something imports one of them directly, or if a command-line flag the app passes is gone. Fix `app/src/main/python` before trying again. `media_tools.py` supports both the older `aio_subprocess` module and the newer `system` plus `aio` layout.
+3. The change is committed to a branch named `engine-update/<commit>`, the normal build runs on that branch, and a pull request is opened if repository settings allow Actions to do so. Otherwise the run summary links to the page where you can open one.
+
+Download **gooner-dl-release-unsigned** from that run, sign it with your own key as below, and install it. Merge the pull request once it works on your phone. Nothing reaches main until then. Running it again for the same commit replaces the branch.
+
 ## Updating and publishing
 
 Replace the single full commit hash in `engine/revision` with a reviewed Cyberdrop-DL commit, review changes to its dependencies and CLI, update constraints and native versions where needed, then push the change. The included workflow builds a debug APK on pushes and manual runs. It never publishes a release or signs with a production key. GitHub runners can generate different debug keys, so their artifacts may not install over one another. For release updates, increase versionCode and keep a stable signing key outside Git.
